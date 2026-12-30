@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { RefreshCw, Copy, Check, Monitor, Smartphone, MousePointer2, Trash2 } from 'lucide-react';
+import { RefreshCw, Copy, Check, Monitor, Smartphone, MousePointer2, Trash2, Download, Terminal } from 'lucide-react';
 
 interface DesktopPairingViewProps {
   code: string;
@@ -36,12 +36,25 @@ export default function DesktopPairingView({
   onSwitchPreview,
 }: DesktopPairingViewProps) {
   const [copied, setCopied] = React.useState(false);
+  const [copiedCmd, setCopiedCmd] = React.useState(false);
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+  const receiverCmd = `python receiver.py --url ${origin} --code ${code}`;
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  const handleCopyCmd = async () => {
+    try {
+      await navigator.clipboard.writeText(receiverCmd);
+      setCopiedCmd(true);
+      window.setTimeout(() => setCopiedCmd(false), 1600);
     } catch {
       // clipboard unavailable
     }
@@ -140,15 +153,58 @@ export default function DesktopPairingView({
             </div>
 
             {/* Hướng dẫn ngắn */}
-            <div className="pt-6 border-t border-[#1E2128] space-y-3 text-sm text-[#989EA9] leading-relaxed">
+            <div className="pt-6 border-t border-[#1E2128] space-y-4 text-sm text-[#989EA9] leading-relaxed">
               <p>
                 Mở trang này trên điện thoại của bạn, cài đặt ứng dụng PWA để vào chế độ toàn màn hình, sau đó nhập 6 chữ số phía trên để ghép nối.
               </p>
+
+              {/* Tải script điều khiển hệ điều hành thật (Python + PyAutoGUI) */}
+              <div className="pt-3 border-t border-[#181A20] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs text-[#C8CDD6] font-medium">
+                    <Terminal className="w-3.5 h-3.5 text-[#E85D2A]" />
+                    <span>Điều khiển chuột & phím thật (PC / Mac)</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs">
+                    <a
+                      href="/api/receiver?file=py"
+                      download="receiver.py"
+                      className="inline-flex items-center gap-1.5 text-[#E85D2A] hover:text-[#FF7847] font-medium transition-colors whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download receiver.py
+                    </a>
+                    <a
+                      href="/api/receiver?file=readme"
+                      download="README.md"
+                      className="text-[#7D8491] hover:text-[#D5D8DE] transition-colors whitespace-nowrap"
+                    >
+                      Hướng dẫn
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#121418] border border-[#22262E]">
+                  <code className="font-mono text-[11px] text-[#B8BEC9] truncate">
+                    {receiverCmd}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyCmd}
+                    aria-label="Sao chép lệnh chạy receiver"
+                    className="shrink-0 px-2 py-1 rounded-md text-[11px] font-medium text-[#C8CDD6] hover:text-white inline-flex items-center gap-1 transition-colors"
+                  >
+                    {copiedCmd ? <Check className="w-3 h-3 text-[#E85D2A]" /> : <Copy className="w-3 h-3" />}
+                    {copiedCmd ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <button
                   type="button"
                   onClick={() => onSwitchPreview('mobile-standalone')}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[#E85D2A] hover:text-[#FF7847] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-[#C8CDD6] hover:text-white transition-colors whitespace-nowrap shrink-0"
                 >
                   <Smartphone className="w-3.5 h-3.5" />
                   Thử bàn phím & trackpad ngay trên trình duyệt này

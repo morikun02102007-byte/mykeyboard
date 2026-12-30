@@ -110,9 +110,12 @@ export default function HomePage() {
       setPairingCode(generateSixDigitCode());
     }, 0);
 
-    // Đăng ký service worker để trình duyệt kích hoạt điều kiện cài đặt PWA
+    // Đăng ký service worker (không dùng HTTP cache để tránh giữ lại bản sw.js cũ)
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update().catch(() => undefined))
+        .catch(() => undefined);
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
