@@ -1,8 +1,20 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'motion/react';
-import { RefreshCw, Copy, Check, Monitor, Smartphone, MousePointer2, Trash2, Download, Terminal } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  RefreshCw,
+  Copy,
+  Check,
+  Monitor,
+  Smartphone,
+  MousePointer2,
+  Trash2,
+  Code2,
+  Terminal,
+  X,
+} from 'lucide-react';
+import { RECEIVER_FILES } from '@/lib/receiver-files';
 
 interface DesktopPairingViewProps {
   code: string;
@@ -37,8 +49,13 @@ export default function DesktopPairingView({
 }: DesktopPairingViewProps) {
   const [copied, setCopied] = React.useState(false);
   const [copiedCmd, setCopiedCmd] = React.useState(false);
+  const [showCodeModal, setShowCodeModal] = React.useState(false);
+  const [activeFile, setActiveFile] = React.useState<'py' | 'requirements' | 'readme'>('py');
+  const [copiedCode, setCopiedCode] = React.useState(false);
+
   const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
   const receiverCmd = `python receiver.py --url ${origin} --code ${code}`;
+  const currentFile = RECEIVER_FILES[activeFile];
 
   const handleCopy = async () => {
     try {
@@ -55,6 +72,16 @@ export default function DesktopPairingView({
       await navigator.clipboard.writeText(receiverCmd);
       setCopiedCmd(true);
       window.setTimeout(() => setCopiedCmd(false), 1600);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  const handleCopyFileCode = async () => {
+    try {
+      await navigator.clipboard.writeText(currentFile.content);
+      setCopiedCode(true);
+      window.setTimeout(() => setCopiedCode(false), 1800);
     } catch {
       // clipboard unavailable
     }
@@ -158,7 +185,7 @@ export default function DesktopPairingView({
                 Mở trang này trên điện thoại của bạn, cài đặt ứng dụng PWA để vào chế độ toàn màn hình, sau đó nhập 6 chữ số phía trên để ghép nối.
               </p>
 
-              {/* Tải script điều khiển hệ điều hành thật (Python + PyAutoGUI) */}
+              {/* Xem & copy code script điều khiển hệ điều hành thật (Python + PyAutoGUI) */}
               <div className="pt-3 border-t border-[#181A20] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-xs text-[#C8CDD6] font-medium">
@@ -166,21 +193,27 @@ export default function DesktopPairingView({
                     <span>Điều khiển chuột & phím thật (PC / Mac)</span>
                   </div>
                   <div className="flex items-center gap-3 text-xs">
-                    <a
-                      href="/api/receiver?file=py"
-                      download="receiver.py"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveFile('py');
+                        setShowCodeModal(true);
+                      }}
                       className="inline-flex items-center gap-1.5 text-[#E85D2A] hover:text-[#FF7847] font-medium transition-colors whitespace-nowrap"
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      Download receiver.py
-                    </a>
-                    <a
-                      href="/api/receiver?file=readme"
-                      download="README.md"
+                      <Code2 className="w-3.5 h-3.5" />
+                      Xem & copy code receiver.py
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveFile('readme');
+                        setShowCodeModal(true);
+                      }}
                       className="text-[#7D8491] hover:text-[#D5D8DE] transition-colors whitespace-nowrap"
                     >
                       Hướng dẫn
-                    </a>
+                    </button>
                   </div>
                 </div>
 
@@ -290,6 +323,97 @@ export default function DesktopPairingView({
           </div>
         </section>
       </main>
+
+      {/* Modal hiển thị code để người dùng tự tạo file & copy trực tiếp */}
+      <AnimatePresence>
+        {showCodeModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            onClick={() => setShowCodeModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mã nguồn Desktop Receiver"
+              className="w-full max-w-3xl max-h-[85vh] rounded-2xl bg-[#111317] border border-[#262A33] flex flex-col overflow-hidden"
+            >
+              {/* Thanh tiêu đề & chọn file */}
+              <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[#1E2128] shrink-0">
+                <div className="flex items-center gap-1 p-1 rounded-lg bg-[#181B21] border border-[#262A31]">
+                  {(
+                    [
+                      { key: 'py', label: 'receiver.py' },
+                      { key: 'requirements', label: 'requirements.txt' },
+                      { key: 'readme', label: 'README.md' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => {
+                        setActiveFile(tab.key);
+                        setCopiedCode(false);
+                      }}
+                      className={`px-3 py-1.5 rounded-md font-mono text-xs whitespace-nowrap transition-colors ${
+                        activeFile === tab.key
+                          ? 'bg-[#282C34] text-white'
+                          : 'text-[#8C929D] hover:text-[#D5D8DE]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopyFileCode}
+                    className="px-3.5 py-2 rounded-lg bg-[#E85D2A] hover:bg-[#F06835] text-xs font-medium text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                  >
+                    {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedCode ? 'Copied' : 'Copy code'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCodeModal(false)}
+                    aria-label="Đóng"
+                    className="p-2 rounded-lg bg-[#1C1F26] hover:bg-[#252933] text-[#A8AEB8] hover:text-white transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Hướng dẫn tạo file nhanh */}
+              <div className="px-5 py-2.5 bg-[#15181D] border-b border-[#1E2128] text-xs text-[#989EA9] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span>
+                  Tạo file <code className="font-mono text-[#E8EAEE]">{currentFile.filename}</code> trên máy tính rồi dán nội dung bên dưới vào.
+                </span>
+                {activeFile === 'py' && (
+                  <span className="font-mono text-[#7D8491]">pip install pyautogui</span>
+                )}
+              </div>
+
+              {/* Nội dung code đầy đủ */}
+              <div className="flex-1 min-h-0 overflow-auto p-5 bg-[#0D0E10]">
+                <pre className="font-mono text-xs leading-relaxed text-[#E2E6EC] whitespace-pre select-all">
+                  <code>{currentFile.content}</code>
+                </pre>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
