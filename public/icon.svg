@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="108" fill="#0D0E10"/>
+  <rect x="64" y="108" width="384" height="296" rx="36" fill="#181A1F" stroke="#2D3139" stroke-width="8"/>
+  <!-- Top row keycaps -->
+  <rect x="96" y="144" width="60" height="52" rx="12" fill="#262A32"/>
+  <rect x="172" y="144" width="60" height="52" rx="12" fill="#262A32"/>
+  <rect x="248" y="144" width="60" height="52" rx="12" fill="#262A32"/>
+  <rect x="324" y="144" width="92" height="52" rx="12" fill="#E85D2A"/>
+  <!-- Middle row keycaps -->
+  <rect x="96" y="216" width="84" height="52" rx="12" fill="#262A32"/>
+  <rect x="196" y="216" width="60" height="52" rx="12" fill="#262A32"/>
+  <rect x="272" y="216" width="60" height="52" rx="12" fill="#262A32"/>
+  <rect x="348" y="216" width="68" height="52" rx="12" fill="#262A32"/>
+  <!-- Trackpad / Space row -->
+  <rect x="96" y="292" width="320" height="76" rx="16" fill="#121418" stroke="#363B45" stroke-width="4"/>
+  <circle cx="332" cy="330" r="10" fill="#E85D2A"/>
+</svg>

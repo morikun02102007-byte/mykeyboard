@@ -1,0 +1,6 @@
+{
+  "name": "DeskPad — Wireless Keyboard & Trackpad",
+  "description": "Turn your phone into a real-time wireless mechanical keyboard and touch trackpad for your PC using a 6-digit pairing code.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

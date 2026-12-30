@@ -1,0 +1,34 @@
+{
+  "id": "/",
+  "name": "DeskPad — Wireless Keyboard & Trackpad",
+  "short_name": "DeskPad",
+  "description": "Biến điện thoại thành bàn phím cơ và bàn di chuột không dây cho máy tính qua kết nối thời gian thực.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D0E10",
+  "theme_color": "#0D0E10",
+  "lang": "vi",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
